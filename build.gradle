@@ -1,0 +1,24 @@
+plugins {
+    id 'com.android.application' version '9.3.1' apply false
+    id 'org.lsposed.lsplugin.jgit' version "1.1"
+}
+
+tasks.register('clean', Delete) {
+    delete rootProject.layout.buildDirectory
+}
+
+tasks.named("updateDaemonJvm") {
+    languageVersion = JavaLanguageVersion.of(21)
+    vendor = JvmVendorSpec.ADOPTIUM
+}
+
+// versionCode comes from the git history; fall back to a fixed value when built from a source zip (no .git)
+def commitCountValue = 502
+try {
+    def repo = jgit.repo(true)
+    if (repo != null) {
+        commitCountValue = repo.commitCount('refs/remotes/origin/main')
+    }
+} catch (Throwable ignored) {
+}
+ext.commitCount = commitCountValue
